@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLORA. — Les 100 Fleurs de France</title>
+
+  <!-- Google Fonts : Syne (Display), Plus Jakarta Sans (UI), Space Mono (Compteurs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            apricot: '#F4A259',
+            peach: '#F6A55D',
+            cream: '#F9F4EA',
+            creamSoft: '#FAF6F0',
+            coral: '#F28482',
+            charcoal: '#1F1F1F',
+            skyPop: '#3B82F6',
+            cactus: '#4A7C59',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --apricot: #F4A259;
+      --cream: #F9F4EA;
+      --coral: #F28482;
+      --charcoal: #1F1F1F;
+      --sky: #3B82F6;
+      --cactus: #4A7C59;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--cream);
+      color: var(--charcoal);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ombres Néo-Rétro nettes */
+    .neo-shadow {
+      box-shadow: 5px 5px 0px #1F1F1F;
+    }
+    .neo-shadow-lg {
+      box-shadow: 8px 8px 0px #1F1F1F;
+    }
+    .neo-shadow-sm {
+      box-shadow: 3px 3px 0px #1F1F1F;
+    }
+
+    .neo-btn {
+      border: 2px solid #1F1F1F;
+      box-shadow: 4px 4px 0px #1F1F1F;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.16s ease,
+                  background-color 0.16s ease;
+    }
+    .neo-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #1F1F1F;
+    }
+    .neo-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #1F1F1F;
+    }
+    .neo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Animation Flip 3D avec léger rebond */
+    .card-scene {
+      perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 24px;
+      border: 2px solid #1F1F1F;
+      overflow: hidden;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+      background-color: #F9F4EA;
+    }
+
+    /* Transition douce au changement de carte */
+    @keyframes cardEnterNext {
+      0% {
+        opacity: 0;
+        transform: translateX(28px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes cardEnterPrev {
+      0% {
+        opacity: 0;
+        transform: translateX(-28px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .animate-next {
+      animation: cardEnterNext 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-prev {
+      animation: cardEnterPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Micro-pulse de validation */
+    @keyframes learnedPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .animate-learned-pulse {
+      animation: learnedPulse 0.35s ease;
+    }
+
+    /* Bandeau Marquee infini */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Rotation douce étoile 8 branches */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .star-spin {
+      animation: slowSpin 16s linear infinite;
+    }
+
+    /* Skeleton shimmer pendant chargement image */
+    .img-skeleton {
+      background: linear-gradient(90deg, #efe7d6 25%, #faf6f0 50%, #efe7d6 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Confettis minimalistes */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      will-change: transform, opacity;
+    }
+
+    /* Scrollbar épurée pour la barre A-Z sur mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-coral selection:text-charcoal">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-2 border-charcoal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+
+      <!-- Logo -->
+      <a href="#reviser" id="logo-link" class="flex items-center gap-2 group shrink-0">
+        <span class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-charcoal">
+          FLORA<span class="text-coral">.</span>
+        </span>
+        <!-- Étoile 8 branches signature -->
+        <svg class="w-5 h-5 text-apricot star-spin transition-transform group-hover:scale-125" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0L14.5 8.5L22 4L16.5 11L24 12L16.5 13L22 20L14.5 15.5L12 24L9.5 15.5L2 20L7.5 13L0 12L7.5 11L2 4L9.5 8.5L12 0Z" stroke="#1F1F1F" stroke-width="1"/>
+        </svg>
+      </a>
+
+      <!-- Navigation centrale -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-1.5 sm:gap-2 bg-creamSoft border-2 border-charcoal rounded-full p-1">
+        <button
+          type="button"
+          data-view="review"
+          class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer"
+        >
+          Réviser
+        </button>
+        <button
+          type="button"
+          data-view="catalogue"
+          class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5"
+        >
+          <span>Catalogue</span>
+          <span id="nav-total-badge" class="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-charcoal text-cream">100</span>
+        </button>
+        <button
+          type="button"
+          data-view="favorites"
+          class="nav-tab px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5"
+        >
+          <span>Favoris</span>
+          <span id="nav-fav-badge" class="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-coral text-charcoal border border-charcoal">0</span>
+        </button>
+      </nav>
+
+      <!-- Indicateur de progression en direct -->
+      <div class="hidden md:flex items-center gap-3 shrink-0">
+        <div class="text-right">
+          <div class="font-mono text-xs uppercase tracking-wider text-charcoal/70">Progression</div>
+          <div class="font-mono font-bold text-sm">
+            <span id="header-learned-count">0</span> / <span id="header-total-count">100</span> apprises
+          </div>
+        </div>
+        <div class="w-10 h-10 rounded-full border-2 border-charcoal bg-cactus text-cream font-mono font-bold text-xs flex items-center justify-center neo-shadow-sm" id="header-percent-pill">
+          0%
+        </div>
+      </div>
+    </div>
+
+    <!-- Barre de progression animée -->
+    <div class="w-full h-2 bg-creamSoft border-t border-charcoal/20 overflow-hidden">
+      <div
+        id="global-progress-bar"
+        class="h-full bg-gradient-to-r from-coral via-apricot to-cactus transition-all duration-500 ease-out"
+        style="width: 0%"
+      ></div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ==================== VUE 1 : MODE FLASHCARD (RÉVISER) ==================== -->
+    <section id="view-review" class="flex-1 flex flex-col">
+      <!-- Zone Hero Orange Abricot chaleureux -->
+      <div class="bg-apricot border-b-2 border-charcoal py-6 sm:py-10 px-4 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto relative z-10">
+
+          <!-- Barre de filtres & outils au-dessus de la carte -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+            <!-- Filtres par statut -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="group" aria-label="Filtrer les flashcards">
+              <button type="button" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-charcoal transition-all cursor-pointer">
+                Toutes
+              </button>
+              <button type="button" data-filter="review" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-charcoal transition-all cursor-pointer">
+                À revoir <span id="filter-review-count" class="font-mono ml-1 opacity-80">(0)</span>
+              </button>
+              <button type="button" data-filter="learned" class="filter-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 border-charcoal transition-all cursor-pointer">
+                Apprises <span id="filter-learned-count" class="font-mono ml-1 opacity-80">(0)</span>
+              </button>
+            </div>
+
+            <!-- Contrôles Shuffle & Reset discret -->
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                id="btn-shuffle"
+                title="Mélanger l'ordre des fleurs"
+                class="neo-btn bg-skyPop text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <svg id="shuffle-icon" class="w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+                <span>Mélanger</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-reset-progress"
+                title="Remettre le localStorage à zéro"
+                class="px-3 py-1.5 rounded-full text-xs font-semibold text-charcoal/80 hover:text-charcoal bg-cream/70 hover:bg-cream border border-charcoal/40 hover:border-charcoal transition-colors cursor-pointer"
+              >
+                Réinitialiser ma progression
+              </button>
+            </div>
+          </div>
+
+          <!-- Progression mobile compacte -->
+          <div class="flex md:hidden items-center justify-between bg-cream border-2 border-charcoal rounded-full px-4 py-1.5 mb-5 text-xs font-mono font-bold neo-shadow-sm">
+            <span>PROGRESSION</span>
+            <span><span id="mobile-learned-count">0</span> / <span id="mobile-total-count">100</span> APPRISES</span>
+          </div>
+
+          <!-- SCÈNE CENTRALE DE LA FLASHCARD -->
+          <div class="flex flex-col items-center justify-center">
+            <!-- Conteneur de la carte -->
+            <div id="flashcard-stage" class="w-full max-w-[420px] aspect-[4/5] sm:aspect-[5/6] max-h-[540px] card-scene">
+              <div id="flashcard-inner" class="card-inner neo-shadow-lg rounded-[24px]" tabindex="0" role="button" aria-label="Retourner la flashcard">
+
+                <!-- RECTO : FACE CACHÉE (Photo plein cadre) -->
+                <div class="card-face bg-cream img-skeleton group">
+                  <img
+                    id="card-front-img"
+                    src=""
+                    alt="Fleur mystère à identifier"
+                    onerror="handleImgError(this)"
+                    class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+
+                  <!-- Dégradé subtil en bas pour la lisibilité du pill -->
+                  <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-charcoal/55 via-charcoal/15 to-transparent pointer-events-none"></div>
+
+                  <!-- Top overlay : Numéro + Statut + Favori -->
+                  <div class="absolute top-4 inset-x-4 flex items-center justify-between gap-2 z-10">
+                    <div class="flex items-center gap-2">
+                      <span id="card-front-id" class="font-mono font-bold text-xs px-3 py-1 rounded-full bg-cream text-charcoal border-2 border-charcoal neo-shadow-sm">
+                        #001
+                      </span>
+                      <span id="card-front-status" class="hidden font-mono font-bold text-[11px] uppercase px-2.5 py-1 rounded-full border-2 border-charcoal neo-shadow-sm">
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      id="btn-fav-front"
+                      aria-label="Ajouter aux favoris"
+                      class="w-10 h-10 rounded-full bg-cream border-2 border-charcoal flex items-center justify-center neo-shadow-sm hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                    >
+                      <svg class="fav-heart w-5 h-5 transition-colors" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2.2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Bottom hint pill -->
+                  <div class="absolute bottom-4 inset-x-4 flex justify-center pointer-events-none">
+                    <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cream/95 backdrop-blur-sm border-2 border-charcoal text-xs font-bold text-charcoal neo-shadow-sm">
+                      <span class="text-coral font-mono">✳</span>
+                      <span>Clique pour révéler le nom</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- VERSO : FACE RÉVÉLÉE -->
+                <div class="card-face card-face-back flex flex-col justify-between p-5 sm:p-6 overflow-y-auto no-scrollbar">
+                  <!-- Top bar du verso -->
+                  <div class="flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                      <img
+                        id="card-back-thumb"
+                        src=""
+                        alt=""
+                        onerror="handleImgError(this)"
+                        class="w-11 h-11 rounded-full object-cover border-2 border-charcoal bg-creamSoft"
+                      />
+                      <div>
+                        <span id="card-back-id" class="font-mono font-bold text-xs text-charcoal/70 block">#001</span>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-skyPop font-bold">Fiche botanique</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        id="btn-fav-back"
+                        aria-label="Ajouter aux favoris"
+                        class="w-9 h-9 rounded-full bg-creamSoft border-2 border-charcoal flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+                      >
+                        <svg class="fav-heart w-4 h-4 transition-colors" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2.2">
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        id="btn-flip-back"
+                        title="Revenir à l'image"
+                        class="w-9 h-9 rounded-full bg-creamSoft border-2 border-charcoal flex items-center justify-center hover:bg-apricot transition-colors cursor-pointer"
+                      >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <polyline points="1 4 1 10 7 10"></polyline>
+                          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Centre : Nom commun + Nom latin + Encart Fact -->
+                  <div class="my-auto py-2 text-center flex flex-col items-center">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-apricot/30 border border-charcoal mb-3">
+                      <span class="text-xs">✳</span>
+                      <span id="card-back-letter" class="font-mono text-xs font-bold uppercase">Lettre R</span>
+                    </div>
+
+                    <h2 id="card-back-name" class="font-display font-extrabold text-2xl sm:text-4xl uppercase tracking-tight leading-none text-charcoal break-words max-w-full">
+                      Rose
+                    </h2>
+
+                    <p id="card-back-latin" class="mt-2 text-sm sm:text-lg italic font-medium text-charcoal/70">
+                      Rosa rubiginosa
+                    </p>
+
+                    <div class="mt-4 w-full px-3.5 py-2.5 bg-cream border-[1.5px] border-charcoal rounded-[14px] text-center">
+                      <p class="font-sans text-xs sm:text-[13px] leading-snug text-charcoal/90">
+                        <span class="mr-1 font-bold text-coral">✦</span><span id="card-back-fact"></span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Bas : Boutons d'auto-évaluation -->
+                  <div class="grid grid-cols-2 gap-3 pt-2 shrink-0">
+                    <button
+                      type="button"
+                      id="btn-mark-review"
+                      class="neo-btn bg-coral text-charcoal py-3 px-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>↻</span>
+                      <span>À revoir</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      id="btn-mark-learned"
+                      class="neo-btn bg-cactus text-cream py-3 px-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>✓</span>
+                      <span>Je sais !</span>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ÉTAT VIDE / FILTRE SANS RÉSULTAT -->
+            <div id="empty-deck-state" class="hidden w-full max-w-[420px] aspect-[4/5] sm:aspect-[5/6] max-h-[540px] bg-cream border-2 border-charcoal rounded-[24px] neo-shadow-lg p-8 flex flex-col items-center justify-center text-center">
+              <svg class="w-16 h-16 text-cactus mb-4 star-spin" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0L14.5 8.5L22 4L16.5 11L24 12L16.5 13L22 20L14.5 15.5L12 24L9.5 15.5L2 20L7.5 13L0 12L7.5 11L2 4L9.5 8.5L12 0Z" stroke="#1F1F1F" stroke-width="1"/>
+              </svg>
+              <h3 id="empty-deck-title" class="font-display font-extrabold text-2xl uppercase">Aucune fleur ici !</h3>
+              <p id="empty-deck-desc" class="text-sm text-charcoal/75 mt-2 mb-6">
+                Il n'y a pas encore de fleurs correspondant à ce filtre.
+              </p>
+              <button
+                type="button"
+                id="btn-back-to-all"
+                class="neo-btn bg-charcoal text-cream px-5 py-2.5 rounded-full text-sm font-bold cursor-pointer"
+              >
+                Voir toutes les fleurs
+              </button>
+            </div>
+
+            <!-- Contrôles Précédent / Suivant -->
+            <div id="deck-nav-controls" class="mt-6 sm:mt-8 flex items-center justify-center gap-4 sm:gap-6">
+              <button
+                type="button"
+                id="btn-prev"
+                aria-label="Fleur précédente"
+                class="neo-btn bg-cream text-charcoal w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center cursor-pointer"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+              </button>
+
+              <div class="px-5 py-2 rounded-full bg-cream border-2 border-charcoal font-mono font-bold text-sm neo-shadow-sm min-w-[104px] text-center">
+                <span id="deck-position">1</span> / <span id="deck-total">100</span>
+              </div>
+
+              <button
+                type="button"
+                id="btn-next"
+                aria-label="Fleur suivante"
+                class="neo-btn bg-cream text-charcoal w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center cursor-pointer"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Raccourcis clavier discrets (Desktop) -->
+            <div class="hidden sm:flex items-center gap-4 mt-5 text-xs font-mono text-charcoal/80">
+              <span><kbd class="px-1.5 py-0.5 bg-cream border border-charcoal rounded">Espace</kbd> Retourner</span>
+              <span><kbd class="px-1.5 py-0.5 bg-cream border border-charcoal rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-cream border border-charcoal rounded">→</kbd> Naviguer</span>
+              <span><kbd class="px-1.5 py-0.5 bg-cream border border-charcoal rounded">1</kbd> À revoir</span>
+              <span><kbd class="px-1.5 py-0.5 bg-cream border border-charcoal rounded">2</kbd> Je sais</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANDEAU MARQUEE NOIR ANTHRACITE (Dynamique selon FLOWERS_DATA.length) -->
+      <div class="marquee-wrapper bg-charcoal text-cream py-3 border-b-2 border-charcoal overflow-hidden select-none">
+        <div class="marquee-track font-mono font-bold text-xs sm:text-sm tracking-widest uppercase">
+          <div class="flex items-center gap-6 pr-6">
+            <span>✳ APPRENDS LES <span class="js-marquee-count">100</span> FLEURS DE FRANCE</span>
+            <span class="text-apricot">✳ CLIQUE POUR RÉVÉLER</span>
+            <span>✳ BOTANIQUE POP</span>
+            <span class="text-coral">✳ JARDINS, CHAMPS &amp; FORÊTS</span>
+            <span>✳ NOMS LATINS &amp; ANECDOTES</span>
+            <span class="text-skyPop">✳ HERBIER INTERACTIF</span>
+          </div>
+          <div class="flex items-center gap-6 pr-6" aria-hidden="true">
+            <span>✳ APPRENDS LES <span class="js-marquee-count">100</span> FLEURS DE FRANCE</span>
+            <span class="text-apricot">✳ CLIQUE POUR RÉVÉLER</span>
+            <span>✳ BOTANIQUE POP</span>
+            <span class="text-coral">✳ JARDINS, CHAMPS &amp; FORÊTS</span>
+            <span>✳ NOMS LATINS &amp; ANECDOTES</span>
+            <span class="text-skyPop">✳ HERBIER INTERACTIF</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- APERÇU STATISTIQUES ÉDITORIALES SOUS LE MARQUEE -->
+      <div class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-creamSoft border-2 border-charcoal rounded-3xl p-5 neo-shadow-sm flex items-center justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase text-charcoal/65">Maîtrisées</p>
+            <p id="stat-learned" class="font-display font-extrabold text-3xl text-cactus mt-1">0</p>
+          </div>
+          <span class="w-11 h-11 rounded-full bg-cactus/15 border-2 border-charcoal flex items-center justify-center font-bold text-cactus text-lg">✓</span>
+        </div>
+
+        <div class="bg-creamSoft border-2 border-charcoal rounded-3xl p-5 neo-shadow-sm flex items-center justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase text-charcoal/65">À retravailler</p>
+            <p id="stat-review" class="font-display font-extrabold text-3xl text-coral mt-1">0</p>
+          </div>
+          <span class="w-11 h-11 rounded-full bg-coral/25 border-2 border-charcoal flex items-center justify-center font-bold text-charcoal text-lg">↻</span>
+        </div>
+
+        <div class="bg-creamSoft border-2 border-charcoal rounded-3xl p-5 neo-shadow-sm flex items-center justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase text-charcoal/65">Restantes</p>
+            <p id="stat-remaining" class="font-display font-extrabold text-3xl text-charcoal mt-1">100</p>
+          </div>
+          <span class="w-11 h-11 rounded-full bg-apricot/40 border-2 border-charcoal flex items-center justify-center font-bold text-charcoal text-lg">✳</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VUE 2 & 3 : CATALOGUE & FAVORIS ==================== -->
+    <section id="view-catalogue" class="hidden flex-1 bg-cream py-8 px-4 sm:px-6">
+      <div class="max-w-7xl mx-auto">
+
+        <!-- En-tête de section -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-apricot border-2 border-charcoal font-mono text-xs font-bold uppercase mb-3">
+              <span>✳</span>
+              <span id="catalogue-eyebrow">Herbier complet</span>
+            </div>
+            <h1 id="catalogue-title" class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tight">
+              Catalogue des fleurs
+            </h1>
+          </div>
+
+          <!-- Recherche instantanée -->
+          <div class="w-full md:w-80 relative">
+            <input
+              type="search"
+              id="catalogue-search"
+              placeholder="Rechercher un nom ou latin..."
+              class="w-full pl-11 pr-4 py-3 rounded-full bg-creamSoft border-2 border-charcoal font-medium text-sm focus:outline-none focus:bg-white neo-shadow-sm transition-colors"
+            />
+            <svg class="w-5 h-5 text-charcoal/60 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Filtre Alphabétique A-Z -->
+        <div class="bg-creamSoft border-2 border-charcoal rounded-2xl p-2.5 mb-6 neo-shadow-sm">
+          <div id="alphabet-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <!-- Généré dynamiquement en JS -->
+          </div>
+        </div>
+
+        <!-- Compteur de résultats & filtre statut secondaire -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <p class="font-mono text-xs sm:text-sm font-bold text-charcoal/75">
+            <span id="catalogue-result-count">100</span> FLEUR(S) AFFICHÉE(S)
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-cat-status="all" class="cat-status-pill px-3 py-1 rounded-full text-xs font-bold border-2 border-charcoal cursor-pointer">Toutes</button>
+            <button type="button" data-cat-status="unseen" class="cat-status-pill px-3 py-1 rounded-full text-xs font-bold border-2 border-charcoal cursor-pointer">Non vues</button>
+            <button type="button" data-cat-status="review" class="cat-status-pill px-3 py-1 rounded-full text-xs font-bold border-2 border-charcoal cursor-pointer">À revoir</button>
+            <button type="button" data-cat-status="learned" class="cat-status-pill px-3 py-1 rounded-full text-xs font-bold border-2 border-charcoal cursor-pointer">Apprises</button>
+          </div>
+        </div>
+
+        <!-- Grille Catalogue (3 à 4 colonnes) -->
+        <div id="catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          <!-- Cartes générées dynamiquement -->
+        </div>
+
+        <!-- État vide catalogue -->
+        <div id="catalogue-empty" class="hidden py-16 text-center bg-creamSoft border-2 border-charcoal rounded-[24px] neo-shadow-sm">
+          <p class="font-display font-extrabold text-2xl uppercase">Aucune fleur trouvée</p>
+          <p class="text-sm text-charcoal/70 mt-2">Essaie un autre mot-clé ou réinitialise les filtres.</p>
+          <button type="button" id="btn-clear-catalogue-filters" class="mt-5 neo-btn bg-apricot px-5 py-2 rounded-full text-sm font-bold cursor-pointer">
+            Tout afficher
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ÉCRAN DE FÉLICITATIONS (100% APPRISES) -->
+  <div id="congrats-modal" class="hidden fixed inset-0 z-50 bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream border-2 border-charcoal rounded-[28px] neo-shadow-lg max-w-md w-full p-7 sm:p-8 text-center relative overflow-hidden">
+      <div class="w-16 h-16 rounded-full bg-cactus text-cream border-2 border-charcoal mx-auto flex items-center justify-center mb-4 neo-shadow-sm">
+        <svg class="w-8 h-8 star-spin" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0L14.5 8.5L22 4L16.5 11L24 12L16.5 13L22 20L14.5 15.5L12 24L9.5 15.5L2 20L7.5 13L0 12L7.5 11L2 4L9.5 8.5L12 0Z"/>
+        </svg>
+      </div>
+      <span class="inline-block font-mono text-xs font-bold uppercase px-3 py-1 rounded-full bg-apricot border border-charcoal mb-3">
+        Herbier maîtrisé à 100%
+      </span>
+      <h2 class="font-display font-extrabold text-3xl uppercase tracking-tight leading-none">
+        Bravo botaniste !
+      </h2>
+      <p class="text-sm text-charcoal/80 mt-3 mb-6">
+        Tu as appris l'ensemble des <span id="congrats-total-count" class="font-mono font-bold">100</span> fleurs de ta collection. Tu es incollable des champs jusqu'au fleuriste !
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="congrats-go-catalogue" class="neo-btn bg-apricot text-charcoal py-3 rounded-full font-bold text-sm cursor-pointer">
+          Explorer le catalogue
+        </button>
+        <button type="button" id="congrats-close" class="neo-btn bg-creamSoft text-charcoal py-2.5 rounded-full font-bold text-sm cursor-pointer">
+          Continuer à réviser
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMATION DE RÉINITIALISATION -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-cream border-2 border-charcoal rounded-[24px] neo-shadow-lg max-w-sm w-full p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-coral border-2 border-charcoal mx-auto flex items-center justify-center font-bold text-xl mb-3">!</div>
+      <h3 class="font-display font-extrabold text-xl uppercase">Réinitialiser ta progression ?</h3>
+      <p class="text-sm text-charcoal/75 mt-2 mb-6">
+        Ta progression (fleurs apprises et à revoir) enregistrée dans ton navigateur sera remise à zéro.
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" id="confirm-reset-progress" class="neo-btn bg-coral text-charcoal py-2.5 rounded-full font-bold text-sm cursor-pointer">
+          Réinitialiser les statuts
+        </button>
+        <button type="button" id="confirm-reset-all" class="neo-btn bg-charcoal text-cream py-2.5 rounded-full font-bold text-sm cursor-pointer">
+          Tout effacer (statuts + favoris)
+        </button>
+        <button type="button" id="cancel-reset" class="py-2 text-xs font-bold underline cursor-pointer mt-1">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER ÉDITORIAL -->
+  <footer class="bg-creamSoft border-t-2 border-charcoal py-5 px-4 text-center">
+    <p class="font-mono text-xs text-charcoal/70">
+      FLORA. — ÉDITION BOTANIQUE POP (<span id="footer-total-count">100</span> FLEURS DE FRANCE) • SAUVEGARDE LOCALE ACTIVÉE
+    </p>
+  </footer>
+
+  <!-- ==================== LOGIQUE APPLICATION & DONNÉES ==================== -->
+  <script>
+    /**
+     * PLACEHOLDER BOTANIQUE SVG (Fallback onerror)
+     * Palette : #F9F4EA (Crème), #F4A259 (Abricot), #F28482 (Corail), #1F1F1F (Anthracite)
+     */
+    const BOTANICAL_FALLBACK_SVG =
+      'data:image/svg+xml;charset=UTF-8,' +
+      encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#F9F4EA"/>
+          <circle cx="200" cy="200" r="140" fill="#F4A259" fill-opacity="0.22" stroke="#1F1F1F" stroke-width="3" stroke-dasharray="10 8"/>
+          <g stroke="#1F1F1F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M200 215 L200 325" fill="none"/>
+            <path d="M200 285 Q155 275 148 242 Q184 245 200 285 Z" fill="#4A7C59"/>
+            <path d="M200 268 Q245 258 252 225 Q216 228 200 268 Z" fill="#4A7C59"/>
+            <ellipse cx="200" cy="122" rx="28" ry="46" fill="#F4A259"/>
+            <ellipse cx="200" cy="222" rx="28" ry="46" fill="#F4A259"/>
+            <ellipse cx="150" cy="172" rx="46" ry="28" fill="#F4A259"/>
+            <ellipse cx="250" cy="172" rx="46" ry="28" fill="#F4A259"/>
+            <ellipse cx="164" cy="136" rx="26" ry="40" transform="rotate(-45 164 136)" fill="#F6A55D"/>
+            <ellipse cx="236" cy="136" rx="26" ry="40" transform="rotate(45 236 136)" fill="#F6A55D"/>
+            <ellipse cx="164" cy="208" rx="26" ry="40" transform="rotate(45 164 208)" fill="#F6A55D"/>
+            <ellipse cx="236" cy="208" rx="26" ry="40" transform="rotate(-45 236 208)" fill="#F6A55D"/>
+            <circle cx="200" cy="172" r="28" fill="#F28482"/>
+          </g>
+        </svg>
+      `);
+
+    function handleImgError(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = 'true';
+      imgEl.onerror = null;
+      imgEl.src = BOTANICAL_FALLBACK_SVG;
+    }
+
+    /**
+     * BASE DE DONNÉES COMPLÈTE : LES 100 FLEURS LES PLUS COURANTES EN FRANCE
+     * Format : { id, name, latinName, imageUrl, fact }
+     */
+    const FLOWERS_DATA = [
+      {
+        id: 1,
+        name: "Rose",
+        latinName: "Rosa rubiginosa",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/66/Rosa_rubiginosa_flower.jpg",
+        fact: "Ses « épines » sont en réalité des aiguillons : faciles à repérer, ils se détachent sans déchirer l'écorce."
+      },
+      {
+        id: 2,
+        name: "Tulipe",
+        latinName: "Tulipa gesneriana",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/38/Tulipe_des_jardins_-_Tulipa_gesneriana.jpg",
+        fact: "Son nom vient du turc « tülbent » (turban), en référence à la forme arrondie de sa fleur fermée."
+      },
+      {
+        id: 3,
+        name: "Pâquerette",
+        latinName: "Bellis perennis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/73/Bellis_perennis_closeup.jpg",
+        fact: "Elle doit son nom à la fête de Pâques, période où elle tapisse abondamment les pelouses françaises."
+      },
+      {
+        id: 4,
+        name: "Coquelicot",
+        latinName: "Papaver rhoeas",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Fleur_de_Coquelicot_%28Papaver_rhoeas%29.jpg",
+        fact: "Son nom imite le chant du coq, rappelant la couleur rouge vif de sa crête dans les champs."
+      },
+      {
+        id: 5,
+        name: "Lavande",
+        latinName: "Lavandula latifolia",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/06/Lavandula_latifolia_flower_%2809%29.jpg",
+        fact: "Du latin « lavare » (laver), les Romains l'utilisaient déjà pour parfumer leurs bains et le linge."
+      },
+      {
+        id: 6,
+        name: "Tournesol",
+        latinName: "Helianthus annuus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/38/Helianthus_annuus.jpg",
+        fact: "Seuls ses jeunes boutons suivent le soleil d'est en ouest ; épanouie, la fleur reste tournée vers l'est."
+      },
+      {
+        id: 7,
+        name: "Muguet",
+        latinName: "Convallaria majalis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Convallaria_majalis_01_ies.jpg",
+        fact: "Ses clochettes blanches très parfumées symbolisent le bonheur offert chaque 1er mai en France."
+      },
+      {
+        id: 8,
+        name: "Pissenlit",
+        latinName: "Taraxacum officinale",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/90/Taraxacum_officinale_flower.jpg",
+        fact: "Surnommé « pisse-en-lit » pour ses vertus diurétiques, ses feuilles dentées lui valent le nom anglais dandelion."
+      },
+      {
+        id: 9,
+        name: "Bouton-d'or",
+        latinName: "Ranunculus acris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8a/Ranunculus_acris_flower.jpg",
+        fact: "Ses pétales brillent comme du vernis grâce à une couche cellulaire qui reflète fortement la lumière."
+      },
+      {
+        id: 10,
+        name: "Bleuet",
+        latinName: "Centaurea cyanus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9b/Cornflowers_Centaurea_cyanus.jpg",
+        fact: "Autrefois messicole des champs de blé, cette fleur bleu azur est devenue le symbole français du Souvenir."
+      },
+      {
+        id: 11,
+        name: "Hortensia",
+        latinName: "Hydrangea macrophylla",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Hydrangea_macrophylla_01.jpg",
+        fact: "Sa couleur varie selon l'acidité du sol : bleue en terre acide, rose en terrain plus calcaire."
+      },
+      {
+        id: 12,
+        name: "Géranium",
+        latinName: "Pelargonium zonale",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a7/Pelargonium_zonale_%28Geraniaceae%29.jpg",
+        fact: "Le géranium des balcons est un pélargonium, du grec « pelargos » (cigogne) évoquant la forme de son fruit."
+      },
+      {
+        id: 13,
+        name: "Pivoine",
+        latinName: "Paeonia lactiflora",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Paeonia_%27Lavender%27_%28Saunders%29.jpg",
+        fact: "Baptisée d'après Péon, médecin des dieux grecs, elle peut vivre et refleurir plus d'un demi-siècle."
+      },
+      {
+        id: 14,
+        name: "Orchidée",
+        latinName: "Phalaenopsis amabilis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2d/Phalaenopsis_amabilis_%28Orchid%C3%A9e_papillon%29_-_76.jpg",
+        fact: "Ses larges pétales évoquent des ailes de papillon de nuit, d'où son surnom d'orchidée-papillon."
+      },
+      {
+        id: 15,
+        name: "Iris",
+        latinName: "Iris germanica",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/29/Iris_germanica_001.jpg",
+        fact: "Nommé d'après la déesse grecque de l'arc-en-ciel, il inspire aussi l'emblème royal de la fleur de lys."
+      },
+      {
+        id: 16,
+        name: "Lilas",
+        latinName: "Syringa vulgaris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f4/Syringa_vulgaris.jpg",
+        fact: "Du grec « syrinx » (flûte), on fabriquait autrefois des tuyaux et flûtes avec ses rameaux creux."
+      },
+      {
+        id: 17,
+        name: "Jonquille",
+        latinName: "Narcissus jonquilla",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/df/Narcissus_jonquilla_Yellow_Sun_1zz.jpg",
+        fact: "Contrairement au narcisse classique, elle porte plusieurs petites fleurs odorantes sur une tige cylindrique façon jonc."
+      },
+      {
+        id: 18,
+        name: "Narcisse",
+        latinName: "Narcissus poeticus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f3/Narcissus_poeticus_%28Flower_Closeup%29.jpg",
+        fact: "La légende grecque raconte qu'il a poussé là où Narcisse s'est noyé en admirant son reflet."
+      },
+      {
+        id: 19,
+        name: "Mimosa",
+        latinName: "Acacia dealbata",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Acacia_dealbata_2601.jpg",
+        fact: "Importé d'Australie, ce cousin de l'acacia illumine la Côte d'Azur de pompons jaunes dès l'hiver."
+      },
+      {
+        id: 20,
+        name: "Glycine",
+        latinName: "Wisteria sinensis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/97/Wisteria-sinensis.JPG",
+        fact: "Ses longues grappes violettes grimpent en spirale : l'espèce chinoise s'enroule toujours dans le sens antihoraire."
+      },
+      {
+        id: 21,
+        name: "Dahlia",
+        latinName: "Dahlia pinnata",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Dahlia_pinnata.JPG",
+        fact: "Originaire du Mexique, ce tubercule fut d'abord introduit en Europe comme plante potagère avant d'orner les jardins."
+      },
+      {
+        id: 22,
+        name: "Marguerite",
+        latinName: "Leucanthemum vulgare",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Leucanthemum_vulgare.JPG",
+        fact: "Plus grande que la pâquerette, son nom vient du grec « margaritês » signifiant perle blanche."
+      },
+      {
+        id: 23,
+        name: "Myosotis",
+        latinName: "Myosotis sylvatica",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fb/Myosotis_sylvatica%2C_biennial_plant.jpg",
+        fact: "« Oreille de souris » en grec, cette fleur bleue porte le surnom universel de « Ne m'oubliez pas »."
+      },
+      {
+        id: 24,
+        name: "Pervenche",
+        latinName: "Vinca major",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/0/03/Vinca_major_-_Flower_and_bud.jpg",
+        fact: "Son feuillage reste vert tout l'hiver et ses fleurs bleu-violet annoncent les beaux jours en sous-bois."
+      },
+      {
+        id: 25,
+        name: "Primevère",
+        latinName: "Primula vulgaris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/29/Primula-vulgaris-flowers.jpg",
+        fact: "Du latin « prima vera » (premier printemps), elle compte parmi les toutes premières fleurs à éclore."
+      },
+      {
+        id: 26,
+        name: "Pensée",
+        latinName: "Viola tricolor",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Viola_Tricolor.jpg",
+        fact: "Ses trois couleurs rappelaient la Trinité ; sa corolle inclinée évoque un visage plongé dans ses pensées."
+      },
+      {
+        id: 27,
+        name: "Violette",
+        latinName: "Viola odorata",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Viola-odorata-flower.jpg",
+        fact: "Son parfum contient de l'ionone, une molécule qui sature vite l'odorat et semble disparaître en quelques secondes."
+      },
+      {
+        id: 28,
+        name: "Cyclamen",
+        latinName: "Cyclamen persicum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/59/Cyclamen_persicum.jpg",
+        fact: "Ses pétales retournés vers le haut rappellent des oreilles dressées et protègent le pollen de la pluie."
+      },
+      {
+        id: 29,
+        name: "Camélia",
+        latinName: "Camellia japonica",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/db/Camellia_japonica_MHNT.BOT.2010.13.3.jpg",
+        fact: "Arbuste persistant sans parfum, il fleurit en plein hiver et a inspiré Coco Chanel par sa géométrie."
+      },
+      {
+        id: 30,
+        name: "Magnolia",
+        latinName: "Magnolia × soulangeana",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/26/Magnolia_soulangeana_1.JPG",
+        fact: "Lignée très ancienne, ses fleurs charnues existaient déjà avant les abeilles, pollinisées par des coléoptères."
+      },
+      {
+        id: 31,
+        name: "Capucine",
+        latinName: "Tropaeolum majus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f8/Tropaeolum_majus.JPG",
+        fact: "Ses fleurs poivrées et ses feuilles rondes sont entièrement comestibles et relèvent joliment les salades d'été."
+      },
+      {
+        id: 32,
+        name: "Souci",
+        latinName: "Calendula officinalis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Calendula_officinalis_marigold_flower.jpg",
+        fact: "Du latin « solsequia » (qui suit le soleil), ses pétales orange vif s'ouvrent le matin avec la lumière."
+      },
+      {
+        id: 33,
+        name: "Œillet",
+        latinName: "Dianthus caryophyllus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Dianthus_caryophyllus_001.jpg",
+        fact: "Son nom latin « Dianthus » signifie fleur des dieux, et ses pétales dentelés rappellent le clou de girofle."
+      },
+      {
+        id: 34,
+        name: "Freesia",
+        latinName: "Freesia × hybrida",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/25/Freesia_flowers.jpg",
+        fact: "Originaire d'Afrique du Sud, ses tiges arquées en peigne diffusent l'un des parfums favoris des fleuristes."
+      },
+      {
+        id: 35,
+        name: "Glaïeul",
+        latinName: "Gladiolus communis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/45/Gladiolus_flower.JPG",
+        fact: "Du latin « gladius » (glaive), son nom évoque ses longues feuilles pointues semblables à des épées romaines."
+      },
+      {
+        id: 36,
+        name: "Jacinthe",
+        latinName: "Hyacinthus orientalis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/74/Hyacinthus_orientalis_%28blue_cultivar%29_01.JPG",
+        fact: "Ce bulbe printanier forme une grappe dense si parfumée qu'un seul pot embaume toute une pièce."
+      },
+      {
+        id: 37,
+        name: "Crocus",
+        latinName: "Crocus vernus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/18/Crocus_vernus_%27Purpureus_Grandiflorus%27.jpg",
+        fact: "Cousin du crocus à safran, il perce parfois la dernière neige de fin d'hiver en montagne."
+      },
+      {
+        id: 38,
+        name: "Amaryllis",
+        latinName: "Hippeastrum × hybridum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/66/Hippeastrum_Amaryllis_flower.jpg",
+        fact: "Ce gros bulbe hivernal dresse une hampe creuse couronnée d'énormes fleurs en trompette, souvent rouge écarlate."
+      },
+      {
+        id: 39,
+        name: "Anémone",
+        latinName: "Anemone nemorosa",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Anemone_nemorosa_%28flower%29.jpg",
+        fact: "Surnommée « fleur du vent » en grec, cette espèce des sous-bois fleurit avant l'apparition du feuillage des arbres."
+      },
+      {
+        id: 40,
+        name: "Renoncule",
+        latinName: "Ranunculus asiaticus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/bb/Ranunculus_asiaticus_00041.jpg",
+        fact: "Du latin « rana » (grenouille) car ses cousines aiment les zones humides ; ses pétales sont ultra-serrés."
+      },
+      {
+        id: 41,
+        name: "Campanule",
+        latinName: "Campanula persicifolia",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Campanula_persicifolia_0001.JPG",
+        fact: "Du latin « campana » (cloche), ses corolles bleues ou mauves évoquent de petites clochettes de jardin."
+      },
+      {
+        id: 42,
+        name: "Digitale",
+        latinName: "Digitalis purpurea",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Digitale_pourpre_%28Digitalis_purpurea%29_%281-2%29.jpg",
+        fact: "Ses fleurs en doigt de gant abritent une substance utilisée en cardiologie, mais la plante reste très toxique."
+      },
+      {
+        id: 43,
+        name: "Chèvrefeuille",
+        latinName: "Lonicera periclymenum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/71/Lonicera_periclymenum.jpeg",
+        fact: "Grimpante des haies et lisières, ses fleurs tubulaires libèrent un parfum sucré plus intense le soir."
+      },
+      {
+        id: 44,
+        name: "Clématite",
+        latinName: "Clematis × hybrida",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8a/Clematis_flower.JPG",
+        fact: "Cette liane s'accroche grâce aux pétioles de ses feuilles qui s'enroulent comme des vrilles autour du support."
+      },
+      {
+        id: 45,
+        name: "Lys",
+        latinName: "Lilium candidum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/49/Lilium_Candidum_%28Madonna_Lily%29.jpg",
+        fact: "Grand classique blanc et très parfumé des jardins anciens, il symbolise la pureté depuis l'Antiquité."
+      },
+      {
+        id: 46,
+        name: "Jasmin",
+        latinName: "Jasminum officinale",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Jasminum_officinale-IMG_3470.jpg",
+        fact: "Ses étoiles blanches sont cueillies à l'aube pour la parfumerie, quand leur essence est la plus concentrée."
+      },
+      {
+        id: 47,
+        name: "Hibiscus",
+        latinName: "Hibiscus rosa-sinensis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/36/Hibiscus_rosa-sinensis_blossom.jpg",
+        fact: "Ses grandes fleurs tropicales ne durent souvent qu'une seule journée avant de laisser place au bouton suivant."
+      },
+      {
+        id: 48,
+        name: "Chrysanthème",
+        latinName: "Chrysanthemum × morifolium",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/51/Chrysanthemum_%C3%97_morifolium_Dompierre_1.jpg",
+        fact: "« Fleur d'or » en grec, il est associé en France à la Toussaint mais reste vénéré au Japon."
+      },
+      {
+        id: 49,
+        name: "Perce-neige",
+        latinName: "Galanthus nivalis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/23/Galanthus_nivalis.jpg",
+        fact: "Du grec « gala » (fleur de lait), ce petit bulbe brave le gel hivernal dès janvier-février."
+      },
+      {
+        id: 50,
+        name: "Bégonia",
+        latinName: "Begonia × tuberhybrida",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/dd/Yellow_begonia.jpg",
+        fact: "Très apprécié sur les balcons, on le reconnaît facilement à ses feuilles asymétriques d'un côté plus large."
+      },
+      {
+        id: 51,
+        name: "Pétunia",
+        latinName: "Petunia × atkinsiana",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/86/00_1737_Petunia_%C3%97_atkinsiana.jpg",
+        fact: "Son nom vient du mot tupi « petun » désignant le tabac, plante sud-américaine de la même famille."
+      },
+      {
+        id: 52,
+        name: "Cosmos",
+        latinName: "Cosmos bipinnatus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Cosmos_bipinnatus_flowers.JPG",
+        fact: "Du grec « kosmos » (ordre et beauté), ses tiges légères au feuillage fin dansent au moindre souffle de vent."
+      },
+      {
+        id: 53,
+        name: "Arum",
+        latinName: "Zantedeschia aethiopica",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f8/Calla_Lily_%28Zantedeschia_aethiopica%29.jpg",
+        fact: "Son grand cornet blanc n'est pas un pétale mais une feuille modifiée (spathe) entourant l'épi central jaune."
+      },
+      {
+        id: 54,
+        name: "Oiseau de paradis",
+        latinName: "Strelitzia reginae",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/27/Strelitzia_reginae_1.jpg",
+        fact: "Originaire d'Afrique du Sud, sa fleur sculpturale imite un oiseau exotique perché pour attirer les oiseaux pollinisateurs."
+      },
+      {
+        id: 55,
+        name: "Anthurium",
+        latinName: "Anthurium andraeanum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f4/Anthurium_andraeanum.JPG",
+        fact: "Cette plante d'intérieur populaire possède une bractée vernissée en forme de cœur qui dure plusieurs semaines."
+      },
+      {
+        id: 56,
+        name: "Lisianthus",
+        latinName: "Eustoma grandiflorum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Eustoma_grandiflorum-hrs-yercaud-salem-India.JPG",
+        fact: "Chouchou des fleuristes pour sa tenue en vase, il ressemble à une rose délicate mais est sans épines."
+      },
+      {
+        id: 57,
+        name: "Delphinium",
+        latinName: "Delphinium elatum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/b5/Delphinium_elatum-1.jpg",
+        fact: "Surnommé « pied-d'alouette », son nom vient du grec « delphis » (dauphin), évoquant la forme de ses boutons."
+      },
+      {
+        id: 58,
+        name: "Lupin",
+        latinName: "Lupinus polyphyllus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Lupinus_polyphyllus_UA_2015_G5.jpg",
+        fact: "Ses grands épis colorés enrichissent naturellement la terre en azote grâce aux bactéries logées dans ses racines."
+      },
+      {
+        id: 59,
+        name: "Muflier",
+        latinName: "Antirrhinum majus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Antirrhinum_majus-Flower_01.jpg",
+        fact: "Appelé « gueule-de-loup », ses fleurs s'ouvrent comme une mâchoire lorsqu'on presse doucement leurs côtés."
+      },
+      {
+        id: 60,
+        name: "Œillet d'Inde",
+        latinName: "Tagetes patula",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Tagetes-patula-%28French-Marigold%29.jpg",
+        fact: "Malgré son nom, il vient du Mexique ; au potager, ses racines repoussent efficacement les nématodes nuisibles."
+      },
+      {
+        id: 61,
+        name: "Zinnia",
+        latinName: "Zinnia elegans",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/85/Zinnia_elegans_flower_%281%29.jpg",
+        fact: "Fleur estivale très appréciée des papillons, ce fut aussi la première plante à fleurir en orbite dans l'ISS."
+      },
+      {
+        id: 62,
+        name: "Aster",
+        latinName: "Symphyotrichum novi-belgii",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/78/Symphyotrichum_novi-belgii_flower.jpg",
+        fact: "« Étoile » en grec, il prolonge les couleurs des massifs français jusqu'aux premières gelées d'automne."
+      },
+      {
+        id: 63,
+        name: "Rudbeckia",
+        latinName: "Rudbeckia hirta",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Rudbeckia_hirta_flower.jpg",
+        fact: "Ses pétales jaune d'or entourent un cœur bombé brun-noir si sombre qu'il rappelle une petite perle d'ébène."
+      },
+      {
+        id: 64,
+        name: "Échinacée",
+        latinName: "Echinacea purpurea",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/b/ba/Echinacea-purpura-flower-closeup.jpg",
+        fact: "Du grec « echinos » (hérisson), son cœur piquant et bombé lui vaut aussi une grande renommée en phytothérapie."
+      },
+      {
+        id: 65,
+        name: "Muscari",
+        latinName: "Muscari armeniacum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/95/Muscari_armeniacum.jpg",
+        fact: "Surnommé « jacinthe à grappes », il forme au printemps de petits cônes de perles bleues au parfum musqué."
+      },
+      {
+        id: 66,
+        name: "Rhododendron",
+        latinName: "Rhododendron ferrugineum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/5d/Rhododendron_ferrugineum_%28flowers%29.jpg",
+        fact: "« Arbre à roses » en grec, cet arbuste de terre acide offre au printemps d'immenses bouquets spectaculaires."
+      },
+      {
+        id: 67,
+        name: "Forsythia",
+        latinName: "Forsythia × intermedia",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/51/Forsythia_flower.JPG",
+        fact: "Surnommé « mimosa de Paris », il explose en nuage jaune vif dès mars avant même l'apparition de ses feuilles."
+      },
+      {
+        id: 68,
+        name: "Laurier-rose",
+        latinName: "Nerium oleander",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/c/cc/Nerium_oleander_flowers_leaves.jpg",
+        fact: "Star des jardins méditerranéens résistant à la sécheresse, toutes les parties de cet arbuste restent très toxiques."
+      },
+      {
+        id: 69,
+        name: "Bougainvillier",
+        latinName: "Bougainvillea glabra",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9b/Bougainvillea_glabra_Plant.jpg",
+        fact: "Ses éclats fuchsia sont en fait des feuilles colorées (bractées) qui protègent de minuscules fleurs blanches centrales."
+      },
+      {
+        id: 70,
+        name: "Fuchsia",
+        latinName: "Fuchsia magellanica",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Fuchsia_magellanica_-_flower_-_01.JPG",
+        fact: "Ses fleurs pendantes bicolores évoquent de petites danseuses en tutu et ont donné son nom à la couleur fuchsia."
+      },
+      {
+        id: 71,
+        name: "Passiflore",
+        latinName: "Passiflora caerulea",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/3/3f/Blue_Passion_Flower_%28Passiflora_caerulea%29.JPG",
+        fact: "Appelée « fleur de la Passion », sa couronne de filaments bleus et blancs fascine par sa symétrie géométrique."
+      },
+      {
+        id: 72,
+        name: "Rose trémière",
+        latinName: "Alcea rosea",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/52/Common_Hollyhock_Alcea_rosea_Flower_2120px.jpg",
+        fact: "Emblématique des façades de l'île de Ré, cette géante dépasse souvent deux mètres le long des murs ensoleillés."
+      },
+      {
+        id: 73,
+        name: "Agapanthe",
+        latinName: "Agapanthus africanus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Agapanthus_africanus_Flowers.JPG",
+        fact: "« Fleur d'amour » en grec, elle dresse l'été de grandes ombelles sphériques bleu azur sur le littoral atlantique."
+      },
+      {
+        id: 74,
+        name: "Hémérocalle",
+        latinName: "Hemerocallis fulva",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/db/Daylily_%28Hemerocallis_fulva%29.jpg",
+        fact: "Surnommée « lys d'un jour », chaque fleur ne vit que vingt-quatre heures mais est aussitôt remplacée par la suivante."
+      },
+      {
+        id: 75,
+        name: "Cœur-de-Marie",
+        latinName: "Lamprocapnos spectabilis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/Dicentra-spectabilis.jpg",
+        fact: "Ses tiges arquées portent en rang d'adorables petits cœurs roses fendus d'où perle une goutte blanche."
+      },
+      {
+        id: 76,
+        name: "Ancolie",
+        latinName: "Aquilegia vulgaris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f1/Aquilegia_vulgaris_100503c.jpg",
+        fact: "Ses cinq éperons recourbés contenant le nectar rappellent des serres d'aigle, d'où son nom latin Aquilegia."
+      },
+      {
+        id: 77,
+        name: "Bruyère",
+        latinName: "Calluna vulgaris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/7/71/Calluna_vulgaris_s.jpg",
+        fact: "Reine des landes bretonnes et vosgiennes, ses minuscules clochettes mauves fournissent aux abeilles un miel très parfumé."
+      },
+      {
+        id: 78,
+        name: "Genêt à balais",
+        latinName: "Cytisus scoparius",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Cytisus_scoparius_flower_1.jpg",
+        fact: "Ses rameaux souples servaient autrefois à fabriquer des balais rustiques, et ses gousses noires éclatent au soleil."
+      },
+      {
+        id: 79,
+        name: "Aubépine",
+        latinName: "Crataegus monogyna",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/4/47/%28MHNT%29_Crataegus_monogyna_-_flowers_and_buds.jpg",
+        fact: "Cet arbuste épineux des haies françaises se couvre d'une neige de fleurs blanches très mellifères au mois de mai."
+      },
+      {
+        id: 80,
+        name: "Sureau noir",
+        latinName: "Sambucus nigra",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/15/Elder_%28Sambucus_nigra%29_flower.jpg",
+        fact: "Ses larges ombelles crème à l'odeur miellée servent à préparer d'excellents sirops et limonades artisanales d'été."
+      },
+      {
+        id: 81,
+        name: "Tilleul",
+        latinName: "Tilia cordata",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/83/Tilia_cordata%2C_inflorescence.jpg",
+        fact: "Ses fleurs pâles accompagnées d'une ailette parfumée sont récoltées en juin pour les célèbres tisanes apaisantes."
+      },
+      {
+        id: 82,
+        name: "Millepertuis",
+        latinName: "Hypericum perforatum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/c/cf/%28MHNT%29_Hypericum_perforatum_flower_and_buttons.jpg",
+        fact: "Ses feuilles observées à contre-jour semblent percées de mille petits trous transparents contenant des huiles essentielles."
+      },
+      {
+        id: 83,
+        name: "Camomille",
+        latinName: "Matricaria chamomilla",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/af/Matricaria_chamomilla_flower.jpg",
+        fact: "Son nom vient du grec « pomme de terre » en raison de l'odeur fruitée très douce de ses capitules."
+      },
+      {
+        id: 84,
+        name: "Coucou",
+        latinName: "Primula veris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Primula_veris_officinalis-Primev%C3%A8re_officinale-Fleurs-20160428.jpg",
+        fact: "Cette primevère sauvage des prés fleurit exactement au printemps lorsque le chant du coucou résonne dans les bois."
+      },
+      {
+        id: 85,
+        name: "Trèfle rouge",
+        latinName: "Trifolium pratense",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/50/Red_Clover_%28Trifolium_pratense%29_-_geograph.org.uk_-_947946.jpg",
+        fact: "Ses pompons pourpres des prairies sont composés de dizaines de minuscules fleurs sucrées adorées des bourdons."
+      },
+      {
+        id: 86,
+        name: "Trèfle blanc",
+        latinName: "Trifolium repens",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Trifolium_repens_flower_%2810733645365%29.jpg",
+        fact: "Omniprésent dans nos pelouses, il forme parfois une mutation rare à quatre folioles réputée porte-bonheur."
+      },
+      {
+        id: 87,
+        name: "Pois de senteur",
+        latinName: "Lathyrus odoratus",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fe/P1000291_Lathyrus_odoratus_%28Dorothy_Eckford%29_%28Leguminosae%29_Flower.JPG",
+        fact: "Grimpante champêtre aux pétales chiffonnés façon papillon, elle diffuse un parfum sucré rappelant la fleur d'oranger."
+      },
+      {
+        id: 88,
+        name: "Ipomée",
+        latinName: "Ipomoea purpurea",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9f/Ipomoea_purpurea_%28Convolvulaceae%29_flower_1.JPG",
+        fact: "Surnommée « gloire du matin », ses grands entonnoirs veloutés s'ouvrent à l'aube et se referment dès midi."
+      },
+      {
+        id: 89,
+        name: "Liseron des champs",
+        latinName: "Convolvulus arvensis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Convolvulus_arvensis_flowers.JPG",
+        fact: "Ses petits entonnoirs blancs ou rosés s'ouvrent uniquement par beau temps pour protéger leur pollen de l'humidité."
+      },
+      {
+        id: 90,
+        name: "Mauve sylvestre",
+        latinName: "Malva sylvestris",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Malva_sylvestris-Mauve_des_bois-Fleur-20210613.jpg",
+        fact: "Ses corolles rose-violacé veinées de pourpre ont donné son nom à la couleur mauve et adoucissent les tisanes."
+      },
+      {
+        id: 91,
+        name: "Nénuphar blanc",
+        latinName: "Nymphaea alba",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/f7/Nymphaea_alba-Flower.jpg",
+        fact: "Ses fleurs flottantes, immortalisées par Claude Monet à Giverny, se referment le soir et plongent légèrement."
+      },
+      {
+        id: 92,
+        name: "Lotus",
+        latinName: "Nelumbo nucifera",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/d/db/Nelumbo_nucifera_002.JPG",
+        fact: "Ses feuilles et pétales sont couverts de micro-aspérités hydrophobes qui font rouler l'eau sans jamais les salir."
+      },
+      {
+        id: 93,
+        name: "Ciboulette",
+        latinName: "Allium schoenoprasum",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Allium_schoenoprasum%2C_flowers.jpg",
+        fact: "Ses pompons mauves comestibles apportent une touche aillée et décorative aux salades et beurres composés."
+      },
+      {
+        id: 94,
+        name: "Bourrache",
+        latinName: "Borago officinalis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/54/Borago_officinalis_%28flower%29.jpg",
+        fact: "Ses étoiles bleu électrique comestibles possèdent un surprenant goût iodé rappelant l'huître fraîche ou le concombre."
+      },
+      {
+        id: 95,
+        name: "Nigelle de Damas",
+        latinName: "Nigella damascena",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Nigella_damascena-flower-Jardin_des_Plantes_de_Paris.jpg",
+        fact: "Nimbée d'une collerette vaporeuse appelée « cheveux de Vénus », elle forme ensuite des capsules très appréciées en bouquets secs."
+      },
+      {
+        id: 96,
+        name: "Edelweiss",
+        latinName: "Leontopodium nivale",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Leontopodium_nivale_subsp_alpinum_RF.jpg",
+        fact: "« Blanc noble » en allemand, cette étoile alpine laineuse se protège du froid et des UV par un duvet feutré."
+      },
+      {
+        id: 97,
+        name: "Gentiane",
+        latinName: "Gentiana acaulis",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/e/ef/Gentiana_acaulis_%28stemless_gentian%29.jpg",
+        fact: "Ses trompettes d'un bleu profond illuminent les alpages ; ses racines très amères servent à élaborer des liqueurs."
+      },
+      {
+        id: 98,
+        name: "Hellébore noir",
+        latinName: "Helleborus niger",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/6/64/Helleborus_niger.JPG",
+        fact: "Surnommée « rose de Noël », elle s'épanouit au cœur de l'hiver malgré la neige, mais doit son nom à sa racine noire."
+      },
+      {
+        id: 99,
+        name: "Buddléia",
+        latinName: "Buddleja davidii",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fd/Buddleja_davidii_%27Monum%27_%3D_Nanho_Purple%2C_inflorescence_and_foliage.jpg",
+        fact: "Appelé « arbre aux papillons », ses longs plumeaux mauves et sucrés attirent des nuées de papillons tout l'été."
+      },
+      {
+        id: 100,
+        name: "Fleur de cerisier",
+        latinName: "Prunus serrulata",
+        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Sakura_-_Prunus_serrulata_%287106560853%29.jpg",
+        fact: "Célébrée au Japon sous le nom de « sakura », sa floraison rose éphémère dure à peine une à deux semaines au printemps."
+      }
+    ];
+
+    /* ==================== GESTION DE L'ÉTAT & LOCALSTORAGE ==================== */
+    const STORAGE_KEY = 'flora_france_100_v1';
+
+    const state = {
+      currentView: 'review', // 'review' | 'catalogue' | 'favorites'
+      reviewFilter: 'all',   // 'all' | 'review' | 'learned'
+      deckOrder: FLOWERS_DATA.map((f) => f.id),
+      currentIndex: 0,
+      isFlipped: false,
+      statuses: {},          // { [id]: 'learned' | 'review' }
+      favorites: [],         // [id, ...]
+      catalogueSearch: '',
+      catalogueLetter: 'ALL',
+      catalogueStatus: 'all',
+      hasShownCongrats: false,
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.statuses && typeof parsed.statuses === 'object') {
+          state.statuses = parsed.statuses;
+        }
+        if (Array.isArray(parsed.favorites)) {
+          state.favorites = parsed.favorites;
+        }
+      } catch (e) {
+        console.warn('Impossible de lire localStorage:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            statuses: state.statuses,
+            favorites: state.favorites,
+          })
+        );
+      } catch (e) {
+        console.warn('Impossible de sauvegarder dans localStorage:', e);
+      }
+    }
+
+    /* ==================== UTILITAIRES ==================== */
+    const flowerMap = new Map(FLOWERS_DATA.map((f) => [f.id, f]));
+
+    function normalizeText(str) {
+      return str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/œ/gi, 'oe')
+        .replace(/æ/gi, 'ae')
+        .toLowerCase()
+        .trim();
+    }
+
+    function getFirstLetter(name) {
+      const clean = normalizeText(name);
+      return clean ? clean[0].toUpperCase() : '#';
+    }
+
+    function formatId(id) {
+      return '#' + String(id).padStart(3, '0');
+    }
+
+    function getFilteredDeck() {
+      return state.deckOrder
+        .map((id) => flowerMap.get(id))
+        .filter((flower) => {
+          if (!flower) return false;
+          const st = state.statuses[flower.id];
+          if (state.reviewFilter === 'review') return st === 'review';
+          if (state.reviewFilter === 'learned') return st === 'learned';
+          return true;
+        });
+    }
+
+    function preloadAdjacentImages(deck, index) {
+      [index - 1, index + 1].forEach((i) => {
+        if (deck[i]) {
+          const img = new Image();
+          img.src = deck[i].imageUrl;
+        }
+      });
+    }
+
+    /* ==================== CONFETTIS MINIMALISTES POP ==================== */
+    function launchConfetti(originEl, count = 22) {
+      const rect = originEl.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+      const colors = ['#F4A259', '#F28482', '#3B82F6', '#4A7C59', '#1F1F1F'];
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const size = 7 + Math.random() * 6;
+        const isCircle = i % 3 === 0;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.border = '1.5px solid #1F1F1F';
+        piece.style.borderRadius = isCircle ? '9999px' : '2px';
+        piece.style.left = `${originX}px`;
+        piece.style.top = `${originY}px`;
+        document.body.appendChild(piece);
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const velocity = 80 + Math.random() * 160;
+        const dx = Math.cos(angle) * velocity;
+        const dy = Math.sin(angle) * velocity - 50;
+        const rot = (Math.random() - 0.5) * 540;
+
+        piece.animate(
+          [
+            { transform: 'translate(-50%, -50%) scale(1) rotate(0deg)', opacity: 1 },
+            {
+              transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 90}px)) scale(0.4) rotate(${rot}deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: 680 + Math.random() * 250,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards',
+          }
+        ).onfinish = () => piece.remove();
+      }
+    }
+
+    /* ==================== RÉFÉRENCES DOM ==================== */
+    const els = {
+      navTabs: document.querySelectorAll('.nav-tab'),
+      viewReview: document.getElementById('view-review'),
+      viewCatalogue: document.getElementById('view-catalogue'),
+      navTotalBadge: document.getElementById('nav-total-badge'),
+      navFavBadge: document.getElementById('nav-fav-badge'),
+      headerLearned: document.getElementById('header-learned-count'),
+      headerTotal: document.getElementById('header-total-count'),
+      headerPercent: document.getElementById('header-percent-pill'),
+      mobileLearned: document.getElementById('mobile-learned-count'),
+      mobileTotal: document.getElementById('mobile-total-count'),
+      footerTotal: document.getElementById('footer-total-count'),
+      marqueeCounts: document.querySelectorAll('.js-marquee-count'),
+      progressBar: document.getElementById('global-progress-bar'),
+      filterPills: document.querySelectorAll('.filter-pill'),
+      filterReviewCount: document.getElementById('filter-review-count'),
+      filterLearnedCount: document.getElementById('filter-learned-count'),
+      flashcardStage: document.getElementById('flashcard-stage'),
+      flashcardInner: document.getElementById('flashcard-inner'),
+      frontImg: document.getElementById('card-front-img'),
+      frontId: document.getElementById('card-front-id'),
+      frontStatus: document.getElementById('card-front-status'),
+      backThumb: document.getElementById('card-back-thumb'),
+      backId: document.getElementById('card-back-id'),
+      backLetter: document.getElementById('card-back-letter'),
+      backName: document.getElementById('card-back-name'),
+      backLatin: document.getElementById('card-back-latin'),
+      backFact: document.getElementById('card-back-fact'),
+      btnFavFront: document.getElementById('btn-fav-front'),
+      btnFavBack: document.getElementById('btn-fav-back'),
+      btnFlipBack: document.getElementById('btn-flip-back'),
+      btnMarkReview: document.getElementById('btn-mark-review'),
+      btnMarkLearned: document.getElementById('btn-mark-learned'),
+      btnPrev: document.getElementById('btn-prev'),
+      btnNext: document.getElementById('btn-next'),
+      deckPos: document.getElementById('deck-position'),
+      deckTotal: document.getElementById('deck-total'),
+      deckNavControls: document.getElementById('deck-nav-controls'),
+      emptyDeckState: document.getElementById('empty-deck-state'),
+      emptyDeckTitle: document.getElementById('empty-deck-title'),
+      emptyDeckDesc: document.getElementById('empty-deck-desc'),
+      btnBackToAll: document.getElementById('btn-back-to-all'),
+      btnShuffle: document.getElementById('btn-shuffle'),
+      shuffleIcon: document.getElementById('shuffle-icon'),
+      statLearned: document.getElementById('stat-learned'),
+      statReview: document.getElementById('stat-review'),
+      statRemaining: document.getElementById('stat-remaining'),
+      catalogueEyebrow: document.getElementById('catalogue-eyebrow'),
+      catalogueTitle: document.getElementById('catalogue-title'),
+      catalogueSearch: document.getElementById('catalogue-search'),
+      alphabetBar: document.getElementById('alphabet-bar'),
+      catStatusPills: document.querySelectorAll('.cat-status-pill'),
+      catalogueGrid: document.getElementById('catalogue-grid'),
+      catalogueEmpty: document.getElementById('catalogue-empty'),
+      catalogueResultCount: document.getElementById('catalogue-result-count'),
+      btnClearCatFilters: document.getElementById('btn-clear-catalogue-filters'),
+      congratsModal: document.getElementById('congrats-modal'),
+      congratsTotalCount: document.getElementById('congrats-total-count'),
+      congratsGoCatalogue: document.getElementById('congrats-go-catalogue'),
+      congratsClose: document.getElementById('congrats-close'),
+      resetModal: document.getElementById('reset-modal'),
+      btnResetProgress: document.getElementById('btn-reset-progress'),
+      confirmResetProgress: document.getElementById('confirm-reset-progress'),
+      confirmResetAll: document.getElementById('confirm-reset-all'),
+      cancelReset: document.getElementById('cancel-reset'),
+    };
+
+    /* ==================== RENDU STATS & NAVIGATION ==================== */
+    function getLearnedCount() {
+      return FLOWERS_DATA.filter((f) => state.statuses[f.id] === 'learned').length;
+    }
+
+    function getReviewCount() {
+      return FLOWERS_DATA.filter((f) => state.statuses[f.id] === 'review').length;
+    }
+
+    function renderStats() {
+      const total = FLOWERS_DATA.length;
+      const learnedCount = getLearnedCount();
+      const reviewCount = getReviewCount();
+      const remainingCount = Math.max(0, total - learnedCount);
+      const percent = total > 0 ? Math.round((learnedCount / total) * 100) : 0;
+
+      els.navTotalBadge.textContent = total;
+      els.navFavBadge.textContent = state.favorites.length;
+      els.headerLearned.textContent = learnedCount;
+      els.headerTotal.textContent = total;
+      els.headerPercent.textContent = `${percent}%`;
+      els.mobileLearned.textContent = learnedCount;
+      els.mobileTotal.textContent = total;
+      els.footerTotal.textContent = total;
+      els.congratsTotalCount.textContent = total;
+      els.marqueeCounts.forEach((node) => {
+        node.textContent = total;
+      });
+      els.progressBar.style.width = `${percent}%`;
+
+      els.filterReviewCount.textContent = `(${reviewCount})`;
+      els.filterLearnedCount.textContent = `(${learnedCount})`;
+
+      els.statLearned.textContent = learnedCount;
+      els.statReview.textContent = reviewCount;
+      els.statRemaining.textContent = remainingCount;
+    }
+
+    function renderViewTabs() {
+      els.navTabs.forEach((btn) => {
+        const active = btn.dataset.view === state.currentView;
+        btn.classList.toggle('bg-charcoal', active);
+        btn.classList.toggle('text-cream', active);
+        btn.classList.toggle('text-charcoal', !active);
+        btn.classList.toggle('hover:bg-apricot/40', !active);
+      });
+
+      const isReview = state.currentView === 'review';
+      els.viewReview.classList.toggle('hidden', !isReview);
+      els.viewCatalogue.classList.toggle('hidden', isReview);
+
+      if (!isReview) {
+        if (state.currentView === 'favorites') {
+          els.catalogueEyebrow.textContent = 'Sélection personnelle';
+          els.catalogueTitle.textContent = 'Mes fleurs favorites';
+        } else {
+          els.catalogueEyebrow.textContent = `Herbier complet (${FLOWERS_DATA.length})`;
+          els.catalogueTitle.textContent = 'Catalogue des fleurs';
+        }
+        renderAlphabetBar();
+        renderCatalogue();
+      }
+    }
+
+    /* ==================== RENDU MODE FLASHCARD ==================== */
+    function renderFilterPills() {
+      els.filterPills.forEach((pill) => {
+        const active = pill.dataset.filter === state.reviewFilter;
+        pill.classList.toggle('bg-charcoal', active);
+        pill.classList.toggle('text-cream', active);
+        pill.classList.toggle('neo-shadow-sm', active);
+        pill.classList.toggle('bg-cream', !active);
+        pill.classList.toggle('text-charcoal', !active);
+        pill.classList.toggle('hover:bg-creamSoft', !active);
+      });
+    }
+
+    function updateFavoriteHearts(isFav) {
+      document.querySelectorAll('.fav-heart').forEach((svg) => {
+        svg.setAttribute('fill', isFav ? '#F28482' : 'none');
+      });
+    }
+
+    function renderFlashcard(direction = null) {
+      const deck = getFilteredDeck();
+      renderFilterPills();
+
+      if (deck.length === 0) {
+        els.flashcardStage.classList.add('hidden');
+        els.deckNavControls.classList.add('hidden');
+        els.emptyDeckState.classList.remove('hidden');
+
+        if (state.reviewFilter === 'review') {
+          els.emptyDeckTitle.textContent = 'Aucune fleur à revoir !';
+          els.emptyDeckDesc.textContent = 'Bravo, ta pile de révision est vide pour le moment.';
+        } else if (state.reviewFilter === 'learned') {
+          els.emptyDeckTitle.textContent = 'Pas encore de fleur apprise';
+          els.emptyDeckDesc.textContent = 'Retourne les cartes et clique sur « Je sais ! » pour remplir cette collection.';
+        } else {
+          els.emptyDeckTitle.textContent = 'Aucune fleur disponible';
+          els.emptyDeckDesc.textContent = 'Ajoute des fleurs dans FLOWERS_DATA pour commencer.';
+        }
+        return;
+      }
+
+      els.flashcardStage.classList.remove('hidden');
+      els.deckNavControls.classList.remove('hidden');
+      els.emptyDeckState.classList.add('hidden');
+
+      if (state.currentIndex >= deck.length) state.currentIndex = 0;
+      if (state.currentIndex < 0) state.currentIndex = deck.length - 1;
+
+      const flower = deck[state.currentIndex];
+      const status = state.statuses[flower.id];
+      const isFav = state.favorites.includes(flower.id);
+
+      els.flashcardInner.classList.toggle('is-flipped', state.isFlipped);
+
+      if (direction) {
+        els.flashcardStage.classList.remove('animate-next', 'animate-prev');
+        void els.flashcardStage.offsetWidth;
+        els.flashcardStage.classList.add(direction === 'next' ? 'animate-next' : 'animate-prev');
+      }
+
+      // Recto
+      delete els.frontImg.dataset.fallbackApplied;
+      els.frontImg.onerror = () => handleImgError(els.frontImg);
+      els.frontImg.src = flower.imageUrl;
+      els.frontImg.alt = `Fleur à deviner (${formatId(flower.id)})`;
+
+      els.frontId.textContent = formatId(flower.id);
+
+      if (status === 'learned') {
+        els.frontStatus.textContent = '✓ Apprise';
+        els.frontStatus.className = 'font-mono font-bold text-[11px] uppercase px-2.5 py-1 rounded-full border-2 border-charcoal neo-shadow-sm bg-cactus text-cream';
+      } else if (status === 'review') {
+        els.frontStatus.textContent = '↻ À revoir';
+        els.frontStatus.className = 'font-mono font-bold text-[11px] uppercase px-2.5 py-1 rounded-full border-2 border-charcoal neo-shadow-sm bg-coral text-charcoal';
+      } else {
+        els.frontStatus.className = 'hidden';
+      }
+
+      // Verso
+      delete els.backThumb.dataset.fallbackApplied;
+      els.backThumb.onerror = () => handleImgError(els.backThumb);
+      els.backThumb.src = flower.imageUrl;
+      els.backThumb.alt = flower.name;
+      els.backId.textContent = formatId(flower.id);
+      els.backLetter.textContent = `Lettre ${getFirstLetter(flower.name)}`;
+      els.backName.textContent = flower.name;
+      els.backLatin.textContent = flower.latinName;
+      els.backFact.textContent = flower.fact || '';
+
+      updateFavoriteHearts(isFav);
+
+      els.deckPos.textContent = state.currentIndex + 1;
+      els.deckTotal.textContent = deck.length;
+      els.btnPrev.disabled = deck.length <= 1;
+      els.btnNext.disabled = deck.length <= 1;
+
+      preloadAdjacentImages(deck, state.currentIndex);
+    }
+
+    function flipCard(forceState = null) {
+      const deck = getFilteredDeck();
+      if (deck.length === 0) return;
+      state.isFlipped = forceState !== null ? forceState : !state.isFlipped;
+      els.flashcardInner.classList.toggle('is-flipped', state.isFlipped);
+    }
+
+    function goToCard(step) {
+      const deck = getFilteredDeck();
+      if (deck.length <= 1) return;
+      state.isFlipped = false;
+      state.currentIndex = (state.currentIndex + step + deck.length) % deck.length;
+      renderFlashcard(step > 0 ? 'next' : 'prev');
+    }
+
+    function markCurrentCard(newStatus, buttonEl) {
+      const deck = getFilteredDeck();
+      if (deck.length === 0) return;
+      const flower = deck[state.currentIndex];
+      state.statuses[flower.id] = newStatus;
+      saveProgress();
+      renderStats();
+
+      if (newStatus === 'learned' && buttonEl) {
+        launchConfetti(buttonEl);
+        els.flashcardStage.classList.add('animate-learned-pulse');
+        setTimeout(() => els.flashcardStage.classList.remove('animate-learned-pulse'), 360);
+
+        if (getLearnedCount() === FLOWERS_DATA.length && !state.hasShownCongrats) {
+          state.hasShownCongrats = true;
+          setTimeout(() => {
+            els.congratsModal.classList.remove('hidden');
+            launchConfetti(els.congratsModal, 42);
+          }, 420);
+        }
+      }
+
+      state.isFlipped = false;
+      els.flashcardInner.classList.remove('is-flipped');
+
+      setTimeout(() => {
+        const updatedDeck = getFilteredDeck();
+        if (updatedDeck.length > 0) {
+          if (updatedDeck.length === deck.length) {
+            state.currentIndex = (state.currentIndex + 1) % updatedDeck.length;
+          } else if (state.currentIndex >= updatedDeck.length) {
+            state.currentIndex = 0;
+          }
+        }
+        renderFlashcard('next');
+      }, 210);
+    }
+
+    function toggleCurrentFavorite(e) {
+      e.stopPropagation();
+      const deck = getFilteredDeck();
+      if (deck.length === 0) return;
+      const flower = deck[state.currentIndex];
+      toggleFavoriteById(flower.id);
+      updateFavoriteHearts(state.favorites.includes(flower.id));
+    }
+
+    function toggleFavoriteById(id) {
+      const idx = state.favorites.indexOf(id);
+      if (idx === -1) {
+        state.favorites.push(id);
+      } else {
+        state.favorites.splice(idx, 1);
+      }
+      saveProgress();
+      renderStats();
+    }
+
+    function shuffleDeck() {
+      for (let i = state.deckOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.deckOrder[i], state.deckOrder[j]] = [state.deckOrder[j], state.deckOrder[i]];
+      }
+      state.currentIndex = 0;
+      state.isFlipped = false;
+      els.shuffleIcon.style.transform = 'rotate(180deg)';
+      setTimeout(() => (els.shuffleIcon.style.transform = ''), 300);
+      renderFlashcard('next');
+    }
+
+    /* ==================== RENDU CATALOGUE & FAVORIS ==================== */
+    function renderAlphabetBar() {
+      const baseList =
+        state.currentView === 'favorites'
+          ? FLOWERS_DATA.filter((f) => state.favorites.includes(f.id))
+          : FLOWERS_DATA;
+
+      const availableLetters = new Set(baseList.map((f) => getFirstLetter(f.name)));
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      const frag = document.createDocumentFragment();
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.textContent = 'TOUS';
+      allBtn.className = `px-3 py-1.5 rounded-full font-mono text-xs font-bold shrink-0 cursor-pointer transition-colors border-2 ${
+        state.catalogueLetter === 'ALL'
+          ? 'bg-charcoal text-cream border-charcoal'
+          : 'bg-transparent text-charcoal border-transparent hover:border-charcoal'
+      }`;
+      allBtn.addEventListener('click', () => {
+        state.catalogueLetter = 'ALL';
+        renderAlphabetBar();
+        renderCatalogue();
+      });
+      frag.appendChild(allBtn);
+
+      alphabet.forEach((letter) => {
+        const hasFlowers = availableLetters.has(letter);
+        const isActive = state.catalogueLetter === letter;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = letter;
+        btn.disabled = !hasFlowers;
+        btn.className = `w-8 h-8 rounded-full font-mono text-xs font-bold shrink-0 flex items-center justify-center transition-colors border-2 ${
+          isActive
+            ? 'bg-apricot text-charcoal border-charcoal'
+            : hasFlowers
+            ? 'bg-transparent text-charcoal border-transparent hover:bg-cream cursor-pointer'
+            : 'text-charcoal/25 border-transparent cursor-not-allowed'
+        }`;
+        if (hasFlowers) {
+          btn.addEventListener('click', () => {
+            state.catalogueLetter = letter;
+            renderAlphabetBar();
+            renderCatalogue();
+          });
+        }
+        frag.appendChild(btn);
+      });
+
+      els.alphabetBar.innerHTML = '';
+      els.alphabetBar.appendChild(frag);
+    }
+
+    function renderCatalogueStatusPills() {
+      els.catStatusPills.forEach((pill) => {
+        const active = pill.dataset.catStatus === state.catalogueStatus;
+        pill.classList.toggle('bg-charcoal', active);
+        pill.classList.toggle('text-cream', active);
+        pill.classList.toggle('bg-creamSoft', !active);
+        pill.classList.toggle('text-charcoal', !active);
+      });
+    }
+
+    function renderCatalogue() {
+      renderCatalogueStatusPills();
+      const query = normalizeText(state.catalogueSearch);
+
+      const items = FLOWERS_DATA.filter((flower) => {
+        if (state.currentView === 'favorites' && !state.favorites.includes(flower.id)) {
+          return false;
+        }
+        if (state.catalogueLetter !== 'ALL' && getFirstLetter(flower.name) !== state.catalogueLetter) {
+          return false;
+        }
+        const st = state.statuses[flower.id];
+        if (state.catalogueStatus === 'learned' && st !== 'learned') return false;
+        if (state.catalogueStatus === 'review' && st !== 'review') return false;
+        if (state.catalogueStatus === 'unseen' && st) return false;
+
+        if (query) {
+          const matchName = normalizeText(flower.name).includes(query);
+          const matchLatin = normalizeText(flower.latinName).includes(query);
+          if (!matchName && !matchLatin) return false;
+        }
+        return true;
+      });
+
+      els.catalogueResultCount.textContent = items.length;
+      els.catalogueGrid.innerHTML = '';
+
+      if (items.length === 0) {
+        els.catalogueEmpty.classList.remove('hidden');
+        return;
+      }
+      els.catalogueEmpty.classList.add('hidden');
+
+      const frag = document.createDocumentFragment();
+      items.forEach((flower) => {
+        const st = state.statuses[flower.id];
+        const isFav = state.favorites.includes(flower.id);
+
+        const card = document.createElement('article');
+        card.className =
+          'bg-creamSoft border-2 border-charcoal rounded-[24px] overflow-hidden neo-shadow flex flex-col group transition-transform hover:-translate-y-1';
+
+        const statusBadge =
+          st === 'learned'
+            ? `<span class="font-mono font-bold text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-cactus text-cream border border-charcoal">✓ Apprise</span>`
+            : st === 'review'
+            ? `<span class="font-mono font-bold text-[10px] uppercase px-2.5 py-0.5 rounded-full bg-coral text-charcoal border border-charcoal">↻ À revoir</span>`
+            : '';
+
+        card.innerHTML = `
+          <div class="relative aspect-[4/3] overflow-hidden border-b-2 border-charcoal img-skeleton cursor-pointer js-open-flower">
+            <img
+              src="${flower.imageUrl}"
+              alt="${flower.name}"
+              loading="lazy"
+              onerror="handleImgError(this)"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span class="font-mono font-bold text-[11px] px-2.5 py-0.5 rounded-full bg-cream border border-charcoal">${formatId(flower.id)}</span>
+              ${statusBadge}
+            </div>
+            <button
+              type="button"
+              aria-label="Favori"
+              class="js-cat-fav absolute top-3 right-3 w-9 h-9 rounded-full bg-cream border-2 border-charcoal flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isFav ? '#F28482' : 'none'}" stroke="#1F1F1F" stroke-width="2.2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="p-4 flex items-center justify-between gap-2 flex-1">
+            <div class="min-w-0 cursor-pointer js-open-flower">
+              <h3 class="font-display font-extrabold text-xl uppercase truncate text-charcoal">${flower.name}</h3>
+              <p class="text-xs italic text-charcoal/70 truncate">${flower.latinName}</p>
+            </div>
+            <button
+              type="button"
+              title="Réviser cette fleur"
+              class="js-open-flower shrink-0 w-9 h-9 rounded-full bg-apricot border-2 border-charcoal flex items-center justify-center hover:bg-coral transition-colors cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        card.querySelectorAll('.js-open-flower').forEach((trigger) => {
+          trigger.addEventListener('click', () => {
+            state.reviewFilter = 'all';
+            state.currentView = 'review';
+            const idx = state.deckOrder.indexOf(flower.id);
+            state.currentIndex = idx >= 0 ? idx : 0;
+            state.isFlipped = false;
+            renderViewTabs();
+            renderFlashcard('next');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        card.querySelector('.js-cat-fav').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavoriteById(flower.id);
+          renderAlphabetBar();
+          renderCatalogue();
+        });
+
+        frag.appendChild(card);
+      });
+
+      els.catalogueGrid.appendChild(frag);
+    }
+
+    /* ==================== ÉVÉNEMENTS ==================== */
+    function bindEvents() {
+      els.navTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentView = btn.dataset.view;
+          state.catalogueLetter = 'ALL';
+          renderViewTabs();
+          if (state.currentView === 'review') renderFlashcard();
+        });
+      });
+
+      document.getElementById('logo-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        state.currentView = 'review';
+        renderViewTabs();
+        renderFlashcard();
+      });
+
+      els.flashcardInner.addEventListener('click', () => flipCard());
+      els.btnFlipBack.addEventListener('click', (e) => {
+        e.stopPropagation();
+        flipCard(false);
+      });
+
+      els.btnFavFront.addEventListener('click', toggleCurrentFavorite);
+      els.btnFavBack.addEventListener('click', toggleCurrentFavorite);
+
+      els.btnMarkReview.addEventListener('click', (e) => {
+        e.stopPropagation();
+        markCurrentCard('review', els.btnMarkReview);
+      });
+      els.btnMarkLearned.addEventListener('click', (e) => {
+        e.stopPropagation();
+        markCurrentCard('learned', els.btnMarkLearned);
+      });
+
+      els.btnPrev.addEventListener('click', () => goToCard(-1));
+      els.btnNext.addEventListener('click', () => goToCard(1));
+      els.btnShuffle.addEventListener('click', shuffleDeck);
+
+      els.filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.reviewFilter = pill.dataset.filter;
+          state.currentIndex = 0;
+          state.isFlipped = false;
+          renderFlashcard('next');
+        });
+      });
+
+      els.btnBackToAll.addEventListener('click', () => {
+        state.reviewFilter = 'all';
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        renderFlashcard('next');
+      });
+
+      els.catalogueSearch.addEventListener('input', (e) => {
+        state.catalogueSearch = e.target.value;
+        renderCatalogue();
+      });
+
+      els.catStatusPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.catalogueStatus = pill.dataset.catStatus;
+          renderCatalogue();
+        });
+      });
+
+      els.btnClearCatFilters.addEventListener('click', () => {
+        state.catalogueSearch = '';
+        state.catalogueLetter = 'ALL';
+        state.catalogueStatus = 'all';
+        els.catalogueSearch.value = '';
+        renderAlphabetBar();
+        renderCatalogue();
+      });
+
+      // Modal Félicitations
+      els.congratsGoCatalogue.addEventListener('click', () => {
+        els.congratsModal.classList.add('hidden');
+        state.currentView = 'catalogue';
+        renderViewTabs();
+      });
+      els.congratsClose.addEventListener('click', () => {
+        els.congratsModal.classList.add('hidden');
+      });
+      els.congratsModal.addEventListener('click', (e) => {
+        if (e.target === els.congratsModal) els.congratsModal.classList.add('hidden');
+      });
+
+      // Modal Réinitialisation
+      els.btnResetProgress.addEventListener('click', () => {
+        els.resetModal.classList.remove('hidden');
+      });
+      els.cancelReset.addEventListener('click', () => {
+        els.resetModal.classList.add('hidden');
+      });
+      els.resetModal.addEventListener('click', (e) => {
+        if (e.target === els.resetModal) els.resetModal.classList.add('hidden');
+      });
+      els.confirmResetProgress.addEventListener('click', () => {
+        state.statuses = {};
+        state.hasShownCongrats = false;
+        state.reviewFilter = 'all';
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        saveProgress();
+        renderStats();
+        renderFlashcard();
+        els.resetModal.classList.add('hidden');
+      });
+      els.confirmResetAll.addEventListener('click', () => {
+        state.statuses = {};
+        state.favorites = [];
+        state.hasShownCongrats = false;
+        state.reviewFilter = 'all';
+        state.currentIndex = 0;
+        state.isFlipped = false;
+        localStorage.removeItem(STORAGE_KEY);
+        renderStats();
+        renderFlashcard();
+        els.resetModal.classList.add('hidden');
+      });
+
+      // Support Clavier en mode Réviser
+      document.addEventListener('keydown', (e) => {
+        if (state.currentView !== 'review') return;
+        if (!els.resetModal.classList.contains('hidden') || !els.congratsModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') {
+            els.resetModal.classList.add('hidden');
+            els.congratsModal.classList.add('hidden');
+          }
+          return;
+        }
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          goToCard(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToCard(-1);
+        } else if (e.key === '1' && state.isFlipped) {
+          markCurrentCard('review', els.btnMarkReview);
+        } else if (e.key === '2' && state.isFlipped) {
+          markCurrentCard('learned', els.btnMarkLearned);
+        }
+      });
+    }
+
+    /* ==================== INITIALISATION ==================== */
+    function init() {
+      loadProgress();
+      bindEvents();
+      renderStats();
+      renderViewTabs();
+      renderFlashcard();
+    }
+
+    init();
+  </script>
+</body>
+</html>
